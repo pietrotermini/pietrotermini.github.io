@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pietro Termini</title>
+<meta name="description" content="Pietro Termini: the universe of things I do and love. Music, writing, technology, business and Pluriverse.">
+<meta property="og:title" content="Pietro Termini">
+<meta property="og:description" content="The universe of things I do and love.">
+<meta property="og:url" content="https://pietrotermini.github.io/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#04050A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: quiet, elegant, a little futuristic; almost no words.
+IDEA: a star chart of one person's interests.
+PICTURE: a living force graph of glowing nodes in a black universe.
+COLOUR and TYPE: black space, blue / azure / violet / white light; Sora light + Inter.
+LAYOUT: map left, page panel right; panel stacks under the map on narrow screens.
+*/
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#04050A;color:#E8ECFF}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+
+body{margin:0;background:#04050A}
+a{color:#9DB8FF}a:hover{color:#FFFFFF}
+.pt-node:focus-visible{outline:2px solid #7FD4FF;outline-offset:2px;border-radius:12px}
+.pt-chip:focus-visible,.pt-rel:focus-visible{outline:2px solid #7FD4FF;outline-offset:2px}
+.pt-rel:hover{background:rgba(140,160,255,.08)}
+.pt-sky{background-color:#04050A;background-image:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.7),transparent 60%),radial-gradient(1px 1px at 33% 72%,rgba(255,255,255,.5),transparent 60%),radial-gradient(1.5px 1.5px at 58% 26%,rgba(190,210,255,.8),transparent 60%),radial-gradient(1px 1px at 77% 64%,rgba(255,255,255,.55),transparent 60%),radial-gradient(1px 1px at 88% 14%,rgba(200,180,255,.7),transparent 60%),radial-gradient(1px 1px at 22% 46%,rgba(255,255,255,.35),transparent 60%),radial-gradient(1px 1px at 47% 90%,rgba(255,255,255,.45),transparent 60%),radial-gradient(1px 1px at 68% 44%,rgba(255,255,255,.3),transparent 60%),radial-gradient(ellipse 60% 50% at 50% 50%,rgba(70,60,190,.22),transparent 70%),radial-gradient(ellipse 40% 35% at 80% 20%,rgba(40,140,255,.12),transparent 70%)}
+@media (max-width:640px){.pt-lbl-c{display:none !important}}
+@media (prefers-reduced-motion:reduce){.pt-node,.pt-edge{transition:none !important}}
+
+.pt-wrap{max-width:1320px;margin:0 auto}
+.pt-head{padding:28px 24px 8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px 32px}
+.pt-main{padding:16px 24px 32px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.pt-graph{flex:999 1 600px;border-radius:28px;padding:12px;border:1px solid rgba(140,160,255,.14)}
+.pt-box{position:relative;width:100%;aspect-ratio:10/7;overflow:hidden}
+.pt-panel{flex:1 1 340px;background:rgba(14,18,36,.85);border:1px solid rgba(140,160,255,.16);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:16px}
+.pt-panel button,.pt-head button{font:inherit}
+.pt-copy{align-self:flex-start;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(140,160,255,.25);background:transparent;color:#9DB8FF;font-size:13px;cursor:pointer}
+.pt-copy:hover{border-color:#9DB8FF}
+.pt-leaf:hover .pt-lbl-c,.pt-leaf:focus-visible .pt-lbl-c{display:block !important}
+.pt-leaf:hover,.pt-leaf:focus-visible{z-index:6 !important}
+.pt-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="pt-wrap">
+  <header class="pt-head">
+    <div style="display:flex;flex-direction:column;gap:6px;max-width:40em">
+      <h1 style="margin:0;font-family:Sora,sans-serif;font-weight:400;font-size:18px;line-height:1.2;letter-spacing:.08em;color:#FFFFFF">Pietro Termini</h1>
+      <p style="margin:0;color:#7B84A3;font-size:13px;font-weight:300;letter-spacing:.04em">The universe of things I do and love.</p>
+    </div>
+    <nav id="chips" aria-label="Topics" style="display:flex;flex-wrap:wrap;gap:8px"></nav>
+  </header>
+  <main class="pt-main">
+    <section class="pt-graph pt-sky" aria-label="Content map"><div class="pt-box" id="box"></div></section>
+    <aside class="pt-panel" id="panel" aria-live="polite"></aside>
+  </main>
+</div>
+<script>
+{
+class DCLogic {
+  constructor() { this.props = {}; this.state = {}; }
+  setState(o) { this.state = Object.assign({}, this.state, o); if (this._render) this._render(); }
+  forceUpdate() { if (this._render) this._render(); }
+}
+
+class Component extends DCLogic {
+  data() {
+    if (this._d) return this._d;
+    const TAGS = {
+      music: { l: 'Music', c: '#9B7BFF' },
+      pluriverse: { l: 'Pluriverse', c: '#C277F2' },
+      business: { l: 'Business', c: '#3D6BFF' },
+      writing: { l: 'Writing', c: '#D2B8FF' },
+      technology: { l: 'Technology', c: '#46C8FF' }
+    };
+    const TAGTEXT = {
+      music: 'The instruments I play and study.',
+      business: '',
+      pluriverse: '',
+      writing: 'Poems, patents, articles and notes: the written side of the map.',
+      technology: 'An engineer by training: electronics, automation and robotics, and the research that came from it.'
+    };
+    const TAGCH = {
+      pluriverse: [
+        { n: "Website", h: "pluriverse.tech", u: "https://www.pluriverse.tech/", cta: "Visit ↗", ic: "link" },
+        { n: "LinkedIn", h: "company/pluriverse-tech", u: "https://www.linkedin.com/company/pluriverse-tech/", cta: "Open ↗", ic: "link" },
+        { n: "Instagram", h: "@pluriverse.tech", u: "https://www.instagram.com/pluriverse.tech/", cta: "Open ↗", ic: "link" }
+      ]
+    };
+    const N = [
+      { id: 'me', t: 'Me', kind: 'Start here', tags: [], text: '' },
+      { id: 'kaotic', ord: 3, t: 'Kaotic Records', kind: 'Label', tags: ['pluriverse', 'music'], links: [], text: '' },
+      { id: 'plurime', t: 'PluriMe', kind: 'Project', tags: ['pluriverse'], links: [], text: '' },
+      { id: 'execmusic', t: 'Executive Music', kind: 'Project', tags: ['pluriverse'], links: [], text: '' },
+      { id: 'mystage', t: 'MyStage', kind: 'Platform', tags: ['pluriverse'], links: [], text: '' },
+      { id: 'socials', t: 'Socials', kind: 'Links', tags: [], c: '#A9ECFF', toMe: true, links: [], text: '', channels: [
+        { n: "Instagram", h: "@pietro.termini", u: "https://www.instagram.com/pietro.termini/", cta: "Open ↗", ic: "link" },
+        { n: "YouTube", h: "@pietro.termini", u: "https://www.youtube.com/@pietro.termini", cta: "Open ↗", ic: "play" },
+        { n: "LinkedIn", h: "in/pietro-termini-2271b756", u: "https://www.linkedin.com/in/pietro-termini-2271b756/", cta: "Open ↗", ic: "link" }
+      ] },
+      { id: 'instagram', t: 'Instagram', kind: 'Profile', tags: [], c: '#A9ECFF', parent: 'socials', links: [], text: '', channels: [
+        { n: "Pietro Termini", h: "@pietro.termini", u: "https://www.instagram.com/pietro.termini/", cta: "Open ↗", ic: "link" }
+      ] },
+      { id: 'linkedin', t: 'LinkedIn', kind: 'Profile', tags: ['business'], links: ['socials'], text: '', channels: [
+        { n: "Pietro Termini", h: "linkedin.com/in/pietro-termini-2271b756", u: "https://www.linkedin.com/in/pietro-termini-2271b756/", cta: "Open ↗", ic: "link" }
+      ] },
+      { id: 'work', t: 'Work Experience', kind: 'Career', tags: ['business'], links: [], text: '', pubs: [
+        { g: "", items: [
+          { t: "Senior Director, EMEA Retail Excellence", v: "Amplifon", y: '2025', u: '' },
+          { t: "General Manager, Data Capture Division", v: "Datalogic", y: '2024', u: '' },
+          { t: "Chief Strategy & Operating Officer", v: "Datalogic", y: '2021', u: '' },
+          { t: "Investment Director", v: "360 Capital", y: '2020', u: '' },
+          { t: "Strategy & Business Operations Manager", v: "Datalogic", y: '2019', u: '' },
+          { t: "Engagement Manager", v: "McKinsey & Company", y: '2017', u: '' },
+          { t: "R&D Principal Engineer", v: "ABB", y: '2012', u: '' },
+          { t: "Teaching Assistant, Biorobotics", v: "University of Catania", y: '2009', u: '' }
+        ] }
+      ] },
+      { id: 'poems', t: 'Poems', kind: 'Collection', tags: ['writing'], links: [], text: '', volumes: [
+        { v: 'Vol. I', salt: 'fu8h4p/+4RrZ5OToe6pySg==', poems: [
+          { t: "Braccia", iv: "qhGRDou/HxzzMfrN", ct: "RLcFn5YCRWduho85mvPI2gbPlWJ03DIBEJip+zfdijeb2kyHxYhk7MnDPlsqtcWRcDoFIVQR4bIWwb7pNhRogrvdKK8ZalKmyuL0X058QeTGA9MFzXbT7iN5dPgxFBjtx2piwA6V92e5NcZjwZTglzXgV4Xu/1XPLFU0lDJL1dn4x+ej6cil6ugvJNVYXJYjn/VknYoVHrA+MBtdgZQQbHiHXds6U+fKpazaJ6QTqngEso7YiIcLE1g1paaVifOijEPThxUStpTTNU5scvwr2cxU3LuXBbkU1BKp57PQ8/A8z8QJL30pnTS59P42OO6ArwIOJ8skFb0EUq19N4Tlqe4fZXgsXrBZ3JpdaT9jCJeA5BRarMBdgQjwB3CWqjInU6qYcvXB35vuiRrORoioMP04qyufawS9fSRMTdKUHtNx9qGcrS8re9TmnPgit84k+CqT6X04YXS0gBg=" },
+          { t: "Natale", iv: "WCI9CHUyRKmECiZn", ct: "5lKdnsUuWit9/rhy8WKi7unzI4yhwHhdBCfnF35HWvX3KmBzwrqQzMqtdyaQcwjoulf1eNmhc2E5Tr0IN6nDCXz75lyZDiSdb3PDEHI9ucJlF+3Phy3u59Ehq4zd98AeF/4e6Pkggf6McJBPe1INPJoQJevByIMUpqVIvpJ0PYG1lE6Pf8XChtGyL8a7bDkbXOqO9XqNGu20cTithOMK6xHdNEvX35kREbEBKDd3WnvimtWODINtT0QNDt8t9EiZZW0SwgS78hDyGiy9C0rdL63TyytJuaRYP57kyzQu/zsRaHuhfDG41yf1/vG3kdbrSwEaGeAvVrBkADM2nlkKn/xDwydbpjnEjYB2954WlSEjOaCxndoU1CmOeYsCS08/VFBMy4s8UQ==" },
+          { t: "Squarcio", iv: "hoxX+g9efKBXNewa", ct: "YoJoBxy4kSJwuzWYGRWJJR8uiIBjsgachQCoXzJFkmlVb8y0CeoI6BFnlyI6B0J/nfdA3F7FArzjA0X46ZIrgZYgRnZSlHuDt6ZHcQpnIJYzb3QI+EGhTYzy+Qdq1GShGZfIF1/ysX5YilWbvg==" },
+          { t: "Vivere", iv: "PjQmBAUWGvwGntUd", ct: "OIMuANPVrZbVt9i8r8KUe3q5+7Q7D7PBs5LC6CLhmBsP73xK7PMXwIaIiJ8IUdDpkc/qhAxUoEBB3Puz0T6J1SLJ9LTu5Q7+hikVyMXdxPyOhOGY4bgYonfCuQ0KLQE/bOzV3504jWbov9PT6d+bwX0WOyA+H1X8L1QZUSEwZwQkrPUo27ZwU3Ia4cOcL1sr/WB9NLOcywsL7ZUOMvJrjNf/ghE/+FxUO4Uczolcyg==" }
+        ] }
+      ] },
+      { id: 'patents', t: 'Patents', kind: 'Collection', tags: ['writing', 'technology'], links: [], text: '', pubs: [
+        { g: "Electrical Machines", items: [
+          { t: "Rotor for rotating electric machines", v: "ABB · WO2018113961 · priority Dec 2016", y: '2016', u: "https://patents.google.com/patent/WO2018113961A1/en" },
+          { t: "Rotor for rotating electric machines having modular structure", v: "ABB · EP3244517 · priority May 2016", y: '2016', u: "https://patents.google.com/patent/EP3244517A1/en" },
+          { t: "Permanent magnet rotor for rotating electric machines and method for manufacturing such rotor", v: "ABB · WO2017067720 · priority Oct 2015", y: '2015', u: "https://patents.google.com/patent/WO2017067720A1/en" },
+          { t: "Rotor for rotating electric machine", v: "ABB · WO2017021058 · priority Aug 2015", y: '2015', u: "https://patents.google.com/patent/WO2017021058A1/en" }
+        ] }
+      ] },
+      { id: 'sci', t: 'Scientific Articles', kind: 'Collection', tags: ['technology', 'writing'], links: [], text: '', pubs: [
+        { g: "Electrical Machines", items: [
+          { t: "Magnet-free motor technology for fixed speed applications reaching IE5 efficiency level", v: "EEMODS 2015, Helsinki", y: '2015', u: "https://scholar.google.com/scholar?q=%22Magnet-free+motor+technology+for+fixed+speed+applications+reaching+IE5+efficiency+level%22" },
+          { t: "Analysis of the starting transient of a synchronous reluctance motor for direct-on-line applications", v: "IEEE IEMDC 2015, Coeur d'Alene", y: '2015', u: "https://scholar.google.com/scholar?q=%22Analysis+of+the+starting+transient+of+a+synchronous+reluctance+motor+for+direct-on-line+applications%22" },
+          { t: "Electromechanical trade-off analysis of PM-assisted Synchronous Reluctance motors", v: "IEEE IEMDC 2015, Coeur d'Alene", y: '2015', u: "https://scholar.google.com/scholar?q=%22Electromechanical+trade-off+analysis+of+PM-assisted+Synchronous+Reluctance+motors%22" },
+          { t: "Efficiency and regulations: PM-assisted synchronous reluctance motors as a sustainable industrial solution", v: "IEEE WEMDCD 2015, Turin", y: '2015', u: "https://scholar.google.com/scholar?q=%22Efficiency+and+regulations%3A+PM-assisted+synchronous+reluctance+motors+as+a+sustainable+industrial+solution%22" }
+        ] },
+        { g: "Sensors", items: [
+          { t: "Wireless temperature sensing in electrical motors with XBee modules", v: "IEEE WEMDCD 2015, Turin", y: '2015', u: "https://scholar.google.com/scholar?q=%22Wireless+temperature+sensing+in+electrical+motors+with+XBee+modules%22" }
+        ] },
+        { g: "Computational Neuroscience", items: [
+          { t: "Modeling the insect mushroom bodies: application to a delayed match-to-sample task", v: "Neural Networks, vol. 41, 202–211", y: '2013', u: "https://scholar.google.com/scholar?q=%22Modeling+the+insect+mushroom+bodies%3A+application+to+a+delayed+match-to-sample+task%22" },
+          { t: "Insect brain modeling for cognitive robotics", v: "PhD thesis, University of Catania", y: '2012', u: "https://tesidottorato.depositolegale.it/handle/20.500.14242/124379" },
+          { t: "Learning expectation in insects: a recurrent spiking neural model for spatio-temporal representation", v: "Neural Networks, vol. 32, 35–45", y: '2012', u: "https://scholar.google.com/scholar?q=%22Learning+expectation+in+insects%3A+a+recurrent+spiking+neural+model+for+spatio-temporal+representation%22" },
+          { t: "Modeling attentional loop in the insect Mushroom Bodies", v: "IEEE IJCNN 2012, Brisbane", y: '2012', u: "https://scholar.google.com/scholar?q=%22Modeling+attentional+loop+in+the+insect+Mushroom+Bodies%22" },
+          { t: "Software/Hardware issues in modelling insect brain architecture", v: "IEEE ICIRA 2011, Aachen", y: '2011', u: "https://scholar.google.com/scholar?q=%22Software%2FHardware+issues+in+modelling+insect+brain+architecture%22" },
+          { t: "An insect brain inspired neural model for object representation and expectation", v: "IEEE IJCNN 2011, San José", y: '2011', u: "https://scholar.google.com/scholar?q=%22An+insect+brain+inspired+neural+model+for+object+representation+and+expectation%22" }
+        ] }
+      ] },
+      { id: 'blog', t: 'Blog', kind: 'Blog', tags: ['writing'], links: [], text: '' },
+      { id: 'instr', ord: 2, t: 'Instruments', kind: 'Collection', tags: ['music'], links: [], text: '', channels: [
+        { n: "Practice Room", h: "Playlist · @pietro.termini", u: "https://www.youtube.com/playlist?list=PLO6XwW1TNKNY", cta: "Watch ↗", ic: "play" },
+        { n: "My Fav Instruments", h: "Guitars, bass, keys & synths, wind, drums, beats & DJ", go: "favinst", cta: "Open →" }
+      ] },
+      { id: 'favinst', t: 'My Fav Instruments', kind: 'Collection', tags: [], group: 'music', parent: 'instr', hidden: true, links: [], text: '', pubs: [{"g": "Guitars", "items": [{"t": "Gibson ES-335", "v": "Electric guitar", "y": "", "u": ""}, {"t": "Fender Telecaster American Standard", "v": "Electric guitar", "y": "", "u": ""}, {"t": "Fender Stratocaster Mexico Standard (Custom)", "v": "Electric guitar", "y": "", "u": ""}, {"t": "Ibanez JEM7VWH", "v": "Electric guitar", "y": "", "u": ""}, {"t": "Peerless Monarch", "v": "Archtop guitar", "y": "", "u": ""}, {"t": "Taylor CE214", "v": "Acoustic guitar", "y": "", "u": ""}, {"t": "Taylor CE110", "v": "Acoustic guitar", "y": "", "u": ""}]}, {"g": "Bass", "items": [{"t": "Markbass MB JP Old White 4 CR", "v": "Electric bass · maple fretboard", "y": "", "u": ""}]}, {"g": "Keys & Synths", "items": [{"t": "Kawai CA79", "v": "Digital piano", "y": "", "u": ""}, {"t": "Oberheim OB-6", "v": "Analog synth", "y": "", "u": ""}, {"t": "Moog Subsequent 37", "v": "Analog synth", "y": "", "u": ""}, {"t": "Mellotron M4000D", "v": "Keyboard", "y": "", "u": ""}]}, {"g": "Wind", "items": [{"t": "Buffet Crampon RC Prestige", "v": "Clarinet", "y": "", "u": ""}, {"t": "AKAI EWI USB", "v": "Wind controller", "y": "", "u": ""}]}, {"g": "Drums", "items": [{"t": "Roland VAD306", "v": "Electronic drums", "y": "", "u": ""}]}, {"g": "Beats & DJ", "items": [{"t": "Native Instruments Maschine Mikro MK3", "v": "Groove controller", "y": "", "u": ""}, {"t": "Pioneer XDJ-RX3", "v": "DJ system", "y": "", "u": ""}]}] },
+      { id: 'favtools', t: 'My Fav Production Tools', kind: 'Collection', tags: [], group: 'music', parent: 'prod', hidden: true, links: [], text: '', pubs: [{"g": "DAW", "items": [{"t": "Ableton Live Suite", "v": "", "y": "", "u": ""}, {"t": "Apple Logic Pro", "v": "", "y": "", "u": ""}]}, {"g": "Audio Hardware", "items": [{"t": "UAD Apollo x6", "v": "Audio interface", "y": "", "u": ""}, {"t": "UAD Apollo Twin X", "v": "Audio interface", "y": "", "u": ""}]}, {"g": "Microphones", "items": [{"t": "AKG C414 XL", "v": "Condenser", "y": "", "u": ""}, {"t": "Shure SM7B", "v": "Dynamic", "y": "", "u": ""}, {"t": "Shure SM57", "v": "Dynamic", "y": "", "u": ""}, {"t": "Shure Beta 58A", "v": "Dynamic", "y": "", "u": ""}]}, {"g": "Virtual Instruments", "items": [{"t": "Spectrasonics Omnisphere", "v": "Synth", "y": "", "u": ""}, {"t": "Spectrasonics Keyscape", "v": "Piano", "y": "", "u": ""}, {"t": "Xfer Records Serum", "v": "Synth", "y": "", "u": ""}, {"t": "u-he Diva", "v": "Analog synth", "y": "", "u": ""}, {"t": "Native Instruments Komplete 11 Ultimate", "v": "VST Collection", "y": "", "u": ""}, {"t": "Spitfire BBC Symphonic Orchestra", "v": "Orchestra", "y": "", "u": ""}, {"t": "Cinematic Studio Solo Strings", "v": "Strings", "y": "", "u": ""}, {"t": "Toontrack Superior Drummer 3", "v": "Drums", "y": "", "u": ""}, {"t": "Toontrack EZ Drummer", "v": "Drums", "y": "", "u": ""}, {"t": "Toontrack EZ Bass", "v": "Bass", "y": "", "u": ""}, {"t": "Toontrack EZ Keys", "v": "Keys", "y": "", "u": ""}, {"t": "XLN Audio Addictive Drums 2", "v": "Drums", "y": "", "u": ""}, {"t": "XLN Audio XO", "v": "Beats", "y": "", "u": ""}, {"t": "XLN Audio Life", "v": "Beats & loops", "y": "", "u": ""}, {"t": "Jam Origin MIDI Guitar", "v": "Guitar to MIDI", "y": "", "u": ""}]}, {"g": "Effects", "items": [{"t": "FabFilter Mixing Bundle", "v": "Mixing", "y": "", "u": ""}, {"t": "UAD Ultimate", "v": "Mixing", "y": "", "u": ""}, {"t": "Waves Ultimate", "v": "Mixing", "y": "", "u": ""}, {"t": "Soundtoys 5 Bundle", "v": "Creative FX", "y": "", "u": ""}, {"t": "Valhalla DSP Reverb", "v": "Reverb", "y": "", "u": ""}, {"t": "XLN Audio RC-20", "v": "Vintage colour", "y": "", "u": ""}, {"t": "Celemony Melodyne", "v": "Pitch correction", "y": "", "u": ""}, {"t": "Neural DSP Archetype John Mayer", "v": "Guitar amp", "y": "", "u": ""}, {"t": "Neural DSP Archetype Asato", "v": "Guitar amp", "y": "", "u": ""}, {"t": "Audiomovers Inject", "v": "Remote audio", "y": "", "u": ""}]}, {"g": "Arranging & DJ", "items": [{"t": "Band-in-a-Box", "v": "Arranger", "y": "", "u": ""}, {"t": "iReal Pro", "v": "Arranger", "y": "", "u": ""}, {"t": "Pioneer Rekordbox", "v": "DJ software", "y": "", "u": ""}]}] },
+      { id: 'guitar', t: 'Guitar', kind: 'Instrument', tags: [], group: 'music', parent: 'instr', links: [], text: '' },
+      { id: 'clar', t: 'Clarinet', kind: 'Instrument', tags: [], group: 'music', parent: 'instr', links: [], text: '', channels: [
+        { n: "Creep", h: "Tinfoil Umbrella · Radiohead cover · Live in the attic", u: "https://www.youtube.com/watch?v=uB1ESKbxqBk", cta: "Watch ↗", ic: "play" }
+      ] },
+      { id: 'prod', ord: 1, t: 'Music Production', kind: 'Practice', tags: ['music'], links: ['kaotic'], text: '', channels: [
+        { n: "Produced by Me", h: "Playlist · pietro.termini", u: "https://open.spotify.com/playlist/4TGm1pCRC5wf7HJo55c9Bl", cta: "Listen ↗", ic: "play" },
+        { n: "My Fav Production Tools", h: "DAW, hardware, microphones, virtual instruments, effects", go: "favtools", cta: "Open →" }
+      ] },
+      { id: 'archives', t: 'Archives', kind: 'Album', tags: [], group: 'music', parent: 'prod', links: [], text: '' },
+      { id: 'yt', t: 'YouTube', kind: 'Channel', tags: [], group: 'music', parent: 'prod', links: ['kaotic', 'socials'], text: '', channels: [
+        { n: "My YT Channel", h: "@pietro.termini", u: "https://www.youtube.com/@pietro.termini", cta: "Open ↗" },
+        { n: "Kaotic Records YT", h: "@KaoticRecordsLabel", u: "https://www.youtube.com/@KaoticRecordsLabel", cta: "Open ↗" },
+        { n: "Tinfoil Umbrella YT", h: "@TinfoilUmbrella", u: "https://www.youtube.com/@TinfoilUmbrella", cta: "Open ↗", videos: [
+          { n: "Creep", h: "Radiohead cover · Live in the attic", u: "https://www.youtube.com/watch?v=uB1ESKbxqBk", cta: "Watch ↗", ic: "play" },
+          { n: "Fake Plastic Trees", h: "Radiohead cover", u: "https://www.youtube.com/watch?v=lKLyevEppk8", cta: "Watch ↗", ic: "play" },
+          { n: "Home", h: "Depeche Mode cover", u: "https://www.youtube.com/watch?v=0Nmh--CDaFY", cta: "Watch ↗", ic: "play" }
+        ] }
+      ] },
+      { id: 'spotify', t: 'Spotify', kind: 'Streaming', tags: [], group: 'music', parent: 'prod', links: ['kaotic'], text: '', channels: [
+        { n: "Produced by Me", h: "Playlist · pietro.termini", u: "https://open.spotify.com/playlist/4TGm1pCRC5wf7HJo55c9Bl", cta: "Listen ↗" }
+      ] },
+      { id: 'apple', t: 'Apple Music', kind: 'Streaming', tags: [], group: 'music', parent: 'prod', links: ['kaotic'], text: '' },
+      { id: 'piano', t: 'Piano', kind: 'Instrument', tags: [], group: 'music', parent: 'instr', links: [], text: '', channels: [
+        { n: "Piano Session", h: "saman · 5 Oct 2025 · Practice Room", u: "https://www.youtube.com/watch?v=7YzbI8KOaVI", cta: "Watch ↗", ic: "play" }
+      ] }
+    ];
+    const byId = {};
+    N.forEach((n) => { byId[n.id] = n; });
+    Object.keys(TAGS).forEach((k) => {
+      const n = { id: 'tag:' + k, t: TAGS[k].l, kind: 'Topic', tags: [], tagKey: k, text: '', channels: TAGCH[k] };
+      N.push(n); byId[n.id] = n;
+    });
+    const KIND = { sci: 'Article', patents: 'Patent', work: 'Role' };
+    const host = (u) => u.indexOf('patents.google') >= 0 ? 'Google Patents' : u.indexOf('scholar.google') >= 0 ? 'Google Scholar' : u.indexOf('tesidottorato') >= 0 ? 'Thesis archive' : 'Link';
+    N.slice().forEach((p) => {
+      const grp = (p.tags && p.tags[0]) || p.group;
+      if (p.id !== 'work' && p.id !== 'favinst' && p.id !== 'favtools') (p.pubs || []).forEach((g, gi) => g.items.forEach((q, qi) => {
+        const id = p.id + '-' + gi + '-' + qi;
+        const isWork = p.id === 'work';
+        const kind = q.v.indexOf('PhD thesis') === 0 ? 'Thesis' : (KIND[p.id] || 'Item');
+        const lf = { id, t: q.t, kind, tags: [], group: grp, parent: p.id, leaf: true, links: [], text: isWork ? q.v + ' · ' + q.y : q.v + ' · ' + q.y, slugBase: isWork ? q.t + ' ' + q.v : q.t };
+        if (q.u) lf.channels = [{ n: host(q.u), h: 'Open the full record', u: q.u, cta: 'Open ↗', ic: 'link' }];
+        N.push(lf); byId[id] = lf;
+      }));
+      if (p.id === 'yt') (p.channels || []).forEach((k, ki) => {
+        const id = p.id + '-c' + ki;
+        const lf = { id, t: k.n, kind: 'Channel', tags: [], group: grp, parent: p.id, leaf: true, links: k.h === '@KaoticRecordsLabel' ? ['kaotic'] : [], text: '', slugBase: 'youtube ' + k.n, channels: [k].concat(k.videos || []) };
+        N.push(lf); byId[id] = lf;
+      });
+      (p.volumes || []).forEach((vo, vi) => vo.poems.forEach((po, pi) => {
+        const id = p.id + '-v' + vi + '-' + pi;
+        const lf = { id, t: po.t, kind: 'Poem', tags: [], group: grp, parent: p.id, leaf: true, links: [], text: '', poemRef: { node: p.id, vi, pi } };
+        po.leafId = id; N.push(lf); byId[id] = lf;
+      }));
+    });
+    const E = [];
+    Object.keys(TAGS).forEach((k) => E.push({ a: 'me', b: 'tag:' + k, w: 'hub' }));
+    N.forEach((n) => {
+      (n.tags || []).forEach((k) => E.push({ a: n.id, b: 'tag:' + k, w: 'tag' }));
+      (n.links || []).forEach((l) => E.push({ a: n.id, b: l, w: 'link' }));
+      if (n.parent && !n.hidden) E.push({ a: n.id, b: n.parent, w: 'tag', leaf: !!n.leaf });
+      if (n.toMe) E.push({ a: 'me', b: n.id, w: 'hub' });
+    });
+    E.push({ a: 'tag:pluriverse', b: 'tag:business', w: 'tag' });
+    N.forEach((n) => {
+    });
+    N.forEach((n) => {
+      if (n.tagKey) {
+        const members = N.filter((m) => (m.tags || []).indexOf(n.tagKey) >= 0).length;
+        n.text = '';
+      }
+    });
+    const W = 1000, H = 700;
+    const P = {}, V = {};
+    N.forEach((n, i) => {
+      const a = i * 2.39996;
+      const r = n.id === 'me' ? 0 : (n.tagKey ? 150 : 280) + (i % 5) * 12;
+      P[n.id] = n.leaf && P[n.parent] ? { x: P[n.parent].x + Math.cos(a) * 30, y: P[n.parent].y + Math.sin(a) * 30 } : { x: W / 2 + Math.cos(a) * r, y: H / 2 + Math.sin(a) * r * 0.8 };
+      V[n.id] = { x: 0, y: 0 };
+      n.ph = i * 1.7;
+      n.sp = 0.6 + (i % 7) * 0.12;
+    });
+    const adj = {};
+    N.forEach((n) => { adj[n.id] = new Set(); });
+    E.forEach((e) => { adj[e.a].add(e.b); adj[e.b].add(e.a); });
+    let reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (err) { reduce = false; }
+    const slugify = (x) => x.toLowerCase().replace(/&/g, ' and ').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const slugs = {};
+    N.forEach((n) => {
+      if (n.id === 'me') return;
+      if (n.poemRef) return;
+      n.slug = n.tagKey ? n.tagKey : slugify(n.slugBase || n.t);
+      if (slugs[n.slug]) n.slug = n.slug + '-' + n.id;
+      slugs[n.slug] = { sel: n.id };
+      (n.volumes || []).forEach((vo, vi) => vo.poems.forEach((po, pi) => {
+        po.slug = 'poem-' + slugify(po.t);
+        byId[po.leafId].slug = po.slug;
+        slugs[po.slug] = { sel: po.leafId, gate: { node: n.id, vi, pi } };
+      }));
+    });
+    this._d = { TAGS, N, byId, E, P, V, adj, W, H, t: 0, reduce, slugs };
+    for (let it = 0; it < 500; it++) this.step(false);
+    return this._d;
+  }
+
+  step(drift) {
+    const d = this._d;
+    const { N, E, P, V, adj, W, H } = d;
+    d.t += 1;
+    const sel = (this.state && this.state.sel) || 'me';
+    const drag = this._drag && this._drag.moved ? this._drag.id : null;
+    const F = {};
+    N.forEach((n) => { F[n.id] = { x: 0, y: 0 }; });
+    for (let i = 0; i < N.length; i++) {
+      for (let j = i + 1; j < N.length; j++) {
+        const p = P[N[i].id], q = P[N[j].id];
+        let dx = p.x - q.x, dy = p.y - q.y;
+        const d2 = Math.max(dx * dx + dy * dy, 100);
+        if (N[i].hidden || N[j].hidden) continue;
+        const la = N[i].leaf, lb = N[j].leaf;
+        const f = 17000 / d2 * (la && lb ? 0.1 : (la || lb) ? 0.25 : 1);
+        const dd = Math.sqrt(d2);
+        dx /= dd; dy /= dd;
+        F[N[i].id].x += dx * f; F[N[i].id].y += dy * f;
+        F[N[j].id].x -= dx * f; F[N[j].id].y -= dy * f;
+      }
+    }
+    E.forEach((e) => {
+      const p = P[e.a], q = P[e.b];
+      const dx = q.x - p.x, dy = q.y - p.y;
+      const dd = Math.max(Math.sqrt(dx * dx + dy * dy), 1);
+      const focus = sel !== 'me' && (e.a === sel || e.b === sel);
+      const rest = e.leaf ? (focus ? 60 : 42) : focus ? 95 : e.w === 'hub' ? 240 : e.w === 'tag' ? 130 : 160;
+      const k = e.leaf ? 0.07 : focus ? 0.06 : e.w === 'link' ? 0.015 : 0.04;
+      const f = (dd - rest) * k;
+      F[e.a].x += dx / dd * f; F[e.a].y += dy / dd * f;
+      F[e.b].x -= dx / dd * f; F[e.b].y -= dy / dd * f;
+    });
+    const t = d.t;
+    N.forEach((n) => {
+      const p = P[n.id], v = V[n.id], f = F[n.id];
+      const g = n.id === sel && sel !== 'me' ? 0.03 : n.id === 'me' ? 0.04 : 0.004;
+      f.x += (W / 2 - p.x) * g;
+      f.y += (H / 2 - p.y) * g * 1.3;
+      if (drift) {
+        f.x += Math.cos(t * 0.012 * n.sp + n.ph) * 0.9;
+        f.y += Math.sin(t * 0.010 * n.sp + n.ph * 1.3) * 0.9;
+      }
+      if (n.id === drag) { v.x = 0; v.y = 0; return; }
+      v.x = (v.x + f.x * 0.08) * 0.86;
+      v.y = (v.y + f.y * 0.08) * 0.86;
+      const sp = Math.sqrt(v.x * v.x + v.y * v.y);
+      if (sp > 7) { v.x *= 7 / sp; v.y *= 7 / sp; }
+      p.x = Math.max(60, Math.min(W - 60, p.x + v.x));
+      p.y = Math.max(30, Math.min(H - 50, p.y + v.y));
+    });
+  }
+
+  route() {
+    let h = '';
+    try { h = decodeURIComponent((window.location.hash || '').slice(1)); } catch (err) { h = ''; }
+    const r = h && this._d.slugs[h];
+    if (!r) return;
+    this._settle = 240;
+    this.setState({ sel: r.sel, gate: r.gate || null, poem: null, pwErr: '' });
+  }
+
+  componentDidMount() {
+    this.data();
+    this.route();
+    this._onHash = () => this.route();
+    try { window.addEventListener('hashchange', this._onHash); } catch (err) { }
+    const loop = () => {
+      if (this._dead) return;
+      const d = this._d;
+      if (!d.reduce || this._drag || (this._settle || 0) > 0) {
+        this.step(!d.reduce);
+        if (this._settle) this._settle -= 1;
+        this.forceUpdate();
+      }
+      this._raf = requestAnimationFrame(loop);
+    };
+    this._raf = requestAnimationFrame(loop);
+  }
+
+  componentWillUnmount() {
+    this._dead = true;
+    try { window.removeEventListener('hashchange', this._onHash); } catch (err) { }
+    if (this._raf) cancelAnimationFrame(this._raf);
+  }
+
+  toLocal(ev) {
+    const d = this._d;
+    if (!this._box) return null;
+    const r = this._box.getBoundingClientRect();
+    if (!r.width) return null;
+    return { x: (ev.clientX - r.left) / r.width * d.W, y: (ev.clientY - r.top) / r.height * d.H };
+  }
+
+  colorOf(n, TAGS) {
+    if (n.id === 'me') return '#FFFFFF';
+    if (n.c) return n.c;
+    if (n.tagKey) return TAGS[n.tagKey].c;
+    return TAGS[n.tags[0] || n.group].c;
+  }
+
+  renderVals() {
+    const { TAGS, N, byId, E, P, adj, W, H } = this.data();
+    this._d.tagsColor = TAGS;
+    const sel = (this.state && this.state.sel) || 'me';
+    const home = sel === 'me';
+    const near = adj[sel];
+    const pick = (id) => () => {
+      if (this._justDragged) { this._justDragged = false; return; }
+      this._settle = 240;
+      const cur0 = (this.state && this.state.sel) || 'me';
+      const lf = byId[id];
+      if (lf && lf.poemRef && id !== cur0) {
+        const r = lf.poemRef, un = this._plain && this._plain[r.node + ':' + r.vi];
+        this.setState({ sel: id, poem: un ? r : null, gate: un ? null : r, pwErr: '' });
+        return;
+      }
+      this.setState({ sel: (id === cur0 && id !== 'me') ? 'me' : id, poem: null, gate: null, pwErr: '' });
+    };
+    const down = (id) => (ev) => {
+      const pt = this.toLocal(ev);
+      if (!pt) return;
+      this._drag = { id, sx: ev.clientX, sy: ev.clientY, moved: false };
+      try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (err) { }
+    };
+    const onMove = (ev) => {
+      const g = this._drag;
+      if (!g) return;
+      if (!g.moved && Math.abs(ev.clientX - g.sx) + Math.abs(ev.clientY - g.sy) > 5) g.moved = true;
+      if (!g.moved) return;
+      const pt = this.toLocal(ev);
+      if (!pt) return;
+      const p = P[g.id];
+      p.x = Math.max(60, Math.min(W - 60, pt.x));
+      p.y = Math.max(30, Math.min(H - 50, pt.y));
+      this._settle = 240;
+    };
+    const onUp = () => {
+      if (this._drag && this._drag.moved) this._justDragged = true;
+      this._drag = null;
+      setTimeout(() => { this._justDragged = false; }, 50);
+    };
+    const boxRef = (el) => { this._box = el; };
+    const isOn = (id) => home || id === sel || near.has(id);
+    const lvl2 = new Set();
+    if (!home) near.forEach((id) => { if (id !== 'me') adj[id].forEach((k) => { if (k !== sel && k !== 'me' && !near.has(k)) lvl2.add(k); }); });
+    const nodeOp = (id) => isOn(id) ? 1 : lvl2.has(id) ? 0.62 : 0.16;
+
+    const edges = E.map((e) => {
+      const p = P[e.a], q = P[e.b];
+      const dx = q.x - p.x, dy = q.y - p.y;
+      const len = Math.sqrt(dx * dx + dy * dy);
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      const on = home || e.a === sel || e.b === sel;
+      const col = e.w === 'link' ? '#9B7BFF' : 'rgba(150,175,255,.55)';
+      const half = !on && ((near.has(e.a) && e.a !== 'me' && lvl2.has(e.b)) || (near.has(e.b) && e.b !== 'me' && lvl2.has(e.a)));
+      const op = on ? (e.w === 'link' ? 0.8 : (home ? (e.leaf ? 0.2 : 0.55) : 0.95)) : half ? (e.leaf ? 0.3 : 0.45) : (e.leaf ? 0.04 : 0.06);
+      const dash = e.w === 'link' ? 'background: repeating-linear-gradient(90deg, ' + col + ' 0 6px, transparent 6px 11px);' : 'background: ' + col + ';';
+      return { style: 'position: absolute; left: ' + (p.x / W * 100) + '%; top: ' + (p.y / H * 100) + '%; width: ' + (len / W * 100) + '%; height: ' + (on && !home ? 1.5 : 1) + 'px; ' + (on && !home ? 'box-shadow: 0 0 6px rgba(120,170,255,.8); ' : '') + dash + ' transform-origin: 0 50%; transform: rotate(' + ang + 'deg); opacity: ' + op + '; pointer-events: none; transition: opacity .25s' };
+    });
+
+    const nodes = N.map((n) => {
+      const p = P[n.id];
+      const c = this.colorOf(n, TAGS);
+      const size = n.id === 'me' ? 30 : n.tagKey ? 20 : n.leaf ? 5 : 12;
+      const active = n.id === sel;
+      const glow = n.id === 'me' ? 26 : n.tagKey ? 16 : n.leaf ? 5 : 8;
+      const showLbl = !n.leaf || n.id === sel;
+      const ring = 'box-shadow: 0 0 ' + glow + 'px ' + c + (active ? ', 0 0 0 4px #04050A, 0 0 0 5px ' + c + ', 0 0 28px 6px ' + c : '') + ';';
+      const lblWeight = n.id === 'me' ? 600 : n.tagKey ? 400 : 300;
+      const lblSize = n.id === 'me' ? 16 : n.tagKey ? 14 : 13;
+      const leafOp = n.leaf ? (home ? 0.6 : nodeOp(n.id) === 0.16 ? 0.12 : nodeOp(n.id)) : nodeOp(n.id);
+      return {
+        t: n.t,
+        pick: pick(n.id),
+        down: down(n.id),
+        lc: n.tagKey || n.id === 'me' ? 'pt-lbl' : 'pt-lbl-c',
+        wrap: n.hidden ? 'display: none' : 'position: absolute; left: ' + (p.x / W * 100) + '%; top: ' + (p.y / H * 100) + '%; transform: translate(-50%, -' + (size / 2 + 8) + 'px); display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: ' + (n.leaf ? 24 : 44) + 'px; min-height: ' + (n.leaf ? 24 : 44) + 'px; padding: ' + (n.leaf ? '6px 2px 2px' : '8px 4px 4px') + '; border: 0; background: transparent; cursor: grab; touch-action: none; user-select: none; font: inherit; opacity: ' + leafOp + '; transition: opacity .25s; z-index: ' + (active ? 4 : n.tagKey ? 2 : n.leaf ? (showLbl ? 3 : 0) : 1),
+        dot: 'display: block; width: ' + size + 'px; height: ' + size + 'px; border-radius: 50%; background: ' + c + '; ' + ring,
+        lbl: 'display: ' + (showLbl ? 'block' : 'none') + '; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; font-family: ' + (n.tagKey || n.id === 'me' ? 'Sora, sans-serif' : 'Inter, sans-serif') + '; font-size: ' + lblSize + 'px; font-weight: ' + lblWeight + '; color: ' + (n.tagKey ? c : '#E8ECFF') + '; letter-spacing: ' + (n.tagKey ? '0.06em' : '0') + '; background: rgba(4,5,10,.55); padding: 0 4px; border-radius: 6px'
+      };
+    });
+
+    const chip = (k, on) => ({
+      l: TAGS[k].l,
+      pick: pick('tag:' + k),
+      style: 'min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid ' + TAGS[k].c + '; background: ' + (on ? TAGS[k].c : 'rgba(255,255,255,.02)') + '; color: ' + (on ? '#04050A' : '#E8ECFF') + '; box-shadow: ' + (on ? '0 0 18px ' + TAGS[k].c : 'none') + '; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer'
+    });
+    const chips = Object.keys(TAGS).map((k) => chip(k, sel === 'tag:' + k));
+    {
+      const sc = '#A9ECFF', on = sel === 'socials';
+      chips.push({ l: 'Socials', pick: pick('socials'), style: 'min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid ' + sc + '; background: ' + (on ? sc : 'rgba(255,255,255,.02)') + '; color: ' + (on ? '#04050A' : '#E8ECFF') + '; box-shadow: ' + (on ? '0 0 18px ' + sc : 'none') + '; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer' });
+    }
+
+    const n = byId[sel];
+    const row = (m) => ({ t: m.t, kind: m.kind, pick: pick(m.id), dot: 'flex: none; width: 10px; height: 10px; border-radius: 50%; background: ' + this.colorOf(m, TAGS) + '; box-shadow: 0 0 8px ' + this.colorOf(m, TAGS) });
+    const CO = { 'tag:business': ['tag:pluriverse', 'work', 'linkedin'] };
+    const rank = (m) => { const co = CO[n.id]; if (co && co.indexOf(m.id) >= 0) return co.indexOf(m.id); return m.ord || 50; };
+    const directIds = n.hidden ? [n.parent] : Array.from(adj[sel]).filter((id) => id !== 'me' && !(byId[id].tagKey && !n.tagKey && n.id !== 'me') && !(byId[id].leaf && !n.leaf));
+    const direct = directIds.map((id) => byId[id]).sort((a, b) => (rank(a) - rank(b)) || a.t.localeCompare(b.t)).map(row);
+    let nearList = [];
+    if (n.hidden) {
+      nearList = [];
+    } else if (n.leaf) {
+      nearList = N.filter((m) => m.leaf && m.parent === n.parent && m.id !== n.id).slice(0, 8).map(row);
+    } else if (!n.tagKey && n.id !== 'me') {
+      nearList = N.filter((m) => m.id !== n.id && !m.tagKey && !m.leaf && !m.hidden && m.id !== 'me' && !adj[sel].has(m.id) && (m.tags || []).concat(m.group || []).some((k) => n.tags.concat(n.group || []).indexOf(k) >= 0)).slice(0, 6).map(row);
+    }
+    const ps = this.state && this.state.poem;
+    let poemData = null;
+    const plain = this._plain || {};
+    const pn = ps && byId[ps.node];
+    if (pn && pn.volumes && pn.volumes[ps.vi] && plain[pn.id + ':' + ps.vi]) {
+      const po = pn.volumes[ps.vi].poems[ps.pi];
+      poemData = { t: po.t, x: plain[pn.id + ':' + ps.vi][ps.pi], vol: pn.t + ' · ' + pn.volumes[ps.vi].v };
+    }
+    const gs = this.state && this.state.gate;
+    const gn = gs && byId[gs.node];
+    const gateData = gn && gn.volumes && gn.volumes[gs.vi] ? { t: gn.volumes[gs.vi].poems[gs.pi].t, vol: gn.t + ' · ' + gn.volumes[gs.vi].v } : null;
+    const unlock = async (ev) => {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (!gs || this.state.busy) return;
+      const vo = gn.volumes[gs.vi];
+      try { const el = document.getElementById('pt-pw'); if (el && el.value) this._pw = el.value; } catch (err) { }
+      if (!(window.crypto && window.crypto.subtle)) { this.setState({ pwErr: 'This browser cannot unlock the poems.' }); return; }
+      this.setState({ busy: true, pwErr: '' });
+      try {
+        const d = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+        const te = new TextEncoder();
+        const base = await crypto.subtle.importKey('raw', te.encode(this._pw || ''), 'PBKDF2', false, ['deriveKey']);
+        const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: d(vo.salt), iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        const out = [];
+        for (const po of vo.poems) {
+          const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d(po.iv) }, key, d(po.ct));
+          out.push(new TextDecoder().decode(pt));
+        }
+        this._plain = Object.assign({}, this._plain || {}, { [gn.id + ':' + gs.vi]: out });
+        this.setState({ busy: false, gate: null, poem: { node: gs.node, vi: gs.vi, pi: gs.pi } });
+      } catch (err) {
+        this.setState({ busy: false, pwErr: 'Wrong password.' });
+      }
+    };
+    const cur = {
+      t: n.t,
+      kind: n.kind,
+      text: n.text,
+      hasText: !!n.text,
+      volumes: (n.volumes || []).map((vo, vi) => ({ v: vo.v, poems: vo.poems.map((po, pi) => ({ t: po.t, open: () => { this._settle = 240; (this._plain && this._plain[n.id + ':' + vi]) ? this.setState({ sel: po.leafId, poem: { node: n.id, vi, pi }, gate: null }) : this.setState({ sel: po.leafId, gate: { node: n.id, vi, pi }, pwErr: '', poem: null }); } })) })),
+      hasVolumes: !!(n.volumes && n.volumes.length),
+      poemOpen: !!poemData,
+      gateOpen: !!gateData && !poemData,
+      showMain: !poemData && !gateData,
+      gateT: gateData ? gateData.t : '',
+      gateVol: gateData ? gateData.vol : '',
+      pwErr: (this.state && this.state.pwErr) || '',
+      hasPwErr: !!(this.state && this.state.pwErr),
+      busyLabel: (this.state && this.state.busy) ? 'Unlocking…' : 'Unlock',
+      pwInput: (ev) => { this._pw = ev.target.value; },
+      pwKey: (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); unlock(); } },
+      unlock,
+      poemT: poemData ? poemData.t : '',
+      poemX: poemData ? poemData.x : '',
+      poemVol: poemData ? poemData.vol : '',
+      closePoem: () => this.setState({ sel: n.poemRef ? n.parent : sel, poem: null, gate: null, pwErr: '' }),
+      channels: (n.channels || []).map((k) => Object.assign({}, k, { isLink: k.ic === 'link', isPlay: k.ic !== 'link' })),
+      hasCh: !!(n.channels && n.channels.length),
+      pubs: (n.pubs || []).map((g) => ({ g: g.g, hasG: !!g.g, items: g.items.map((q) => Object.assign({}, q, { hasU: !!q.u, noU: !q.u })) })),
+      hasPubs: !!(n.pubs && n.pubs.length),
+      kindStyle: 'margin: 0; font-size: 14px; font-weight: 600; color: ' + this.colorOf(n, TAGS),
+      tags: (n.tags || []).map((k) => chip(k, false)),
+      hasTags: (n.tags || []).length > 0,
+      sug: direct.concat(nearList).slice(0, 7),
+      hasSug: direct.length + nearList.length > 0,
+      notHome: !home
+    };
+
+    return { edges, nodes, chips, cur, goHome: pick('me'), boxRef, onMove, onUp };
+  }
+}
+
+
+const esc = (x) => String(x == null ? '' : x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = new Component();
+const box = document.getElementById('box');
+const panel = document.getElementById('panel');
+const chipsEl = document.getElementById('chips');
+let vals = null, edgeEls = [], nodeEls = [], H = [], lastKey = '', lastChips = '';
+const reg = (fn) => { H.push(fn); return H.length - 1; };
+
+const slugFor = () => {
+  const d = app._d, st = app.state || {};
+  if (st.poem || st.gate) {
+    const p = st.poem || st.gate, n = d.byId[p.node];
+    return n.volumes[p.vi].poems[p.pi].slug;
+  }
+  const sel = st.sel || 'me';
+  return sel === 'me' ? '' : (d.byId[sel].slug || '');
+};
+const syncHash = () => {
+  const s = slugFor();
+  const want = s ? '#' + s : '';
+  if ((location.hash || '') === want) return;
+  try { history.replaceState(null, '', location.pathname + location.search + want); } catch (err) { }
+};
+
+const ICON = {
+  play: '<path d="M4.5 2.8v8.4l6.6-4.2z" fill="#04050A"/>',
+  wave: '<path d="M3 5.8v2.4M5.3 3.8v6.4M7.6 2.4v9.2M9.9 4.3v5.4M12 6v2" fill="none" stroke="#04050A" stroke-width="1.6" stroke-linecap="round"/>',
+  note: '<path d="M6 10.2V3.4l5-1.1v6.6" fill="none" stroke="#04050A" stroke-width="1.5" stroke-linejoin="round"/><circle cx="4.4" cy="10.4" r="1.7" fill="#04050A"/><circle cx="9.4" cy="9" r="1.7" fill="#04050A"/>',
+  person: '<circle cx="7" cy="4.9" r="2.3" fill="none" stroke="#04050A" stroke-width="1.5"/><path d="M2.8 12.2c.7-2.3 2.3-3.4 4.2-3.4s3.5 1.1 4.2 3.4" fill="none" stroke="#04050A" stroke-width="1.5" stroke-linecap="round"/>',
+  camera: '<rect x="1.8" y="4" width="10.4" height="7.6" rx="2.2" fill="none" stroke="#04050A" stroke-width="1.5"/><circle cx="7" cy="7.8" r="2" fill="none" stroke="#04050A" stroke-width="1.5"/><path d="M5 4l.9-1.6h2.2L9 4" fill="none" stroke="#04050A" stroke-width="1.5" stroke-linejoin="round"/>',
+  doc: '<path d="M3.8 1.8h4.3l2.6 2.6v7.8H3.8z" fill="none" stroke="#04050A" stroke-width="1.5" stroke-linejoin="round"/><path d="M5.8 7h3M5.8 9.3h3" stroke="#04050A" stroke-width="1.5" stroke-linecap="round"/>',
+  list: '<path d="M5 4h6M5 7h6M5 10h6" stroke="#04050A" stroke-width="1.6" stroke-linecap="round"/><circle cx="2.8" cy="4" r=".9" fill="#04050A"/><circle cx="2.8" cy="7" r=".9" fill="#04050A"/><circle cx="2.8" cy="10" r=".9" fill="#04050A"/>',
+  arrow: '<path d="M5 3h6v6M11 3 4 10" fill="none" stroke="#04050A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+const platform = (u) => {
+  u = u || '';
+  if (u.indexOf('youtube.com') >= 0) return { l: 'YouTube', i: 'play' };
+  if (u.indexOf('spotify.com') >= 0) return { l: 'Spotify', i: 'wave' };
+  if (u.indexOf('music.apple.com') >= 0) return { l: 'Apple Music', i: 'note' };
+  if (u.indexOf('linkedin.com') >= 0) return { l: 'LinkedIn', i: 'person' };
+  if (u.indexOf('instagram.com') >= 0) return { l: 'Instagram', i: 'camera' };
+  if (u.indexOf('patents.google') >= 0) return { l: 'Google Patents', i: 'doc' };
+  if (u.indexOf('scholar.google') >= 0) return { l: 'Google Scholar', i: 'doc' };
+  if (u.indexOf('tesidottorato') >= 0) return { l: 'Thesis archive', i: 'doc' };
+  return { l: 'Website', i: 'arrow' };
+};
+const card = (k) => {
+  if (k.go) {
+    return `<button type="button" data-h="${reg(() => app._goto(k.go))}" style="display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 16px;border-radius:16px;border:1px solid rgba(140,160,255,.18);background:rgba(155,123,255,.06);text-align:left;cursor:pointer">
+  <span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#C9B8FF,#9B7BFF 60%,#5B3FD6);box-shadow:0 0 14px rgba(155,123,255,.6);display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14">${ICON.list}</svg></span>
+  <span style="display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0"><span style="color:#FFFFFF;font-size:16px">${esc(k.n)}</span><span style="color:#8089A8;font-size:13px">${esc(k.h)}</span></span>
+  <span style="flex:none;color:#9DB8FF;font-size:13px">${esc(k.cta)}</span></button>`;
+  }
+  const pf = platform(k.u);
+  const badge = pf.l.toLowerCase() !== String(k.n).toLowerCase() && pf.l !== 'Website'
+    ? `<span style="flex:none;font-size:11.5px;letter-spacing:.03em;color:#9AA3C2;border:1px solid rgba(140,160,255,.22);border-radius:999px;padding:1px 8px;line-height:1.5">${esc(pf.l)}</span>` : '';
+  return `<a href="${esc(k.u)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;border-radius:16px;border:1px solid rgba(140,160,255,.18);background:rgba(155,123,255,.06);text-decoration:none">
+  <span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#C9B8FF,#9B7BFF 60%,#5B3FD6);box-shadow:0 0 14px rgba(155,123,255,.6);display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14">${ICON[pf.i]}</svg></span>
+  <span style="display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0">
+    <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="color:#FFFFFF;font-size:16px">${esc(k.n)}</span>${badge}</span>
+    <span style="color:#8089A8;font-size:13px;overflow-wrap:anywhere">${esc(k.h)}</span></span>
+  <span style="flex:none;color:#9DB8FF;font-size:13px">${esc(k.cta)}</span></a>`;
+};
+
+const relBtn = (r) => `<button class="pt-rel" type="button" data-h="${reg(r.pick)}" style="display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;margin:0 -10px;border:0;border-radius:12px;background:transparent;color:#E8ECFF;text-align:left;cursor:pointer">
+  <span aria-hidden="true" style="${r.dot}"></span><span style="flex:1 1 auto">${esc(r.t)}</span><span style="font-size:13px;color:#8089A8">${esc(r.kind)}</span></button>`;
+
+const backBtn = (label) => `<button class="pt-rel" type="button" data-h="${reg(vals.cur.closePoem)}" style="align-self:flex-start;min-height:44px;padding:0 12px;margin:0 -12px;border:0;border-radius:12px;background:transparent;font-size:14px;color:#9DB8FF;cursor:pointer">← ${esc(label)}</button>`;
+const copyBtn = () => `<button class="pt-copy" type="button" data-copy="1">Copy link</button>`;
+
+function panelHTML(c) {
+  if (c.poemOpen) {
+    return `<div lang="it" style="display:flex;flex-direction:column;gap:18px">
+      <div class="pt-meta">${backBtn(c.poemVol)}</div>
+      <h2 style="margin:0;font-family:Sora,sans-serif;font-weight:300;font-size:34px;line-height:1.1;color:#FFFFFF;letter-spacing:.01em">${esc(c.poemT)}</h2>
+      <p style="margin:0;color:#DDE2F5;font-weight:300;font-size:18px;line-height:1.75;white-space:pre-line">${esc(c.poemX)}</p></div>`;
+  }
+  if (c.gateOpen) {
+    return `<div style="display:flex;flex-direction:column;gap:18px">
+      <div class="pt-meta">${backBtn(c.gateVol)}</div>
+      <h2 style="margin:0;font-family:Sora,sans-serif;font-weight:300;font-size:34px;line-height:1.1;color:#FFFFFF;letter-spacing:.01em">${esc(c.gateT)}</h2>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label for="pt-pw" style="font-size:14px;color:#8E97B8;letter-spacing:.04em">Password</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="pt-pw" type="password" autocomplete="off" style="flex:1 1 160px;min-width:0;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(140,160,255,.3);background:rgba(4,5,10,.6);color:#FFFFFF;font:inherit;font-size:16px">
+          <button type="button" data-h="${reg(c.unlock)}" style="flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #D2B8FF;background:#D2B8FF;color:#04050A;font-size:15px;font-weight:500;cursor:pointer;box-shadow:0 0 16px rgba(210,184,255,.45)">${esc(c.busyLabel)}</button>
+        </div>
+        ${c.hasPwErr ? `<p role="alert" style="margin:0;font-size:14px;color:#FF9DB8">${esc(c.pwErr)}</p>` : ''}
+      </div></div>`;
+  }
+  let h = `<div class="pt-meta"><p style="${c.kindStyle}">${esc(c.kind)}</p></div>
+    <h2 style="margin:0;font-family:Sora,sans-serif;font-weight:400;font-size:30px;line-height:1.1;text-wrap:balance;color:#FFFFFF">${esc(c.t)}</h2>`;
+  if (c.hasText) h += `<p style="margin:0;color:#B7BED8;font-weight:300;white-space:pre-line">${esc(c.text)}</p>`;
+  if (c.hasTags) h += `<div style="display:flex;flex-wrap:wrap;gap:8px">${c.tags.map((g) => `<button class="pt-chip" type="button" data-h="${reg(g.pick)}" style="${g.style}">${esc(g.l)}</button>`).join('')}</div>`;
+  if (c.hasVolumes) h += `<div style="display:flex;flex-direction:column;gap:22px">${c.volumes.map((vo) => `<section style="display:flex;flex-direction:column">
+      <h3 style="margin:0 0 4px;font-family:Sora,sans-serif;font-size:14px;font-weight:400;letter-spacing:.06em;color:#D2B8FF">${esc(vo.v)}</h3>
+      ${vo.poems.map((po) => `<button class="pt-rel" type="button" data-h="${reg(po.open)}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 10px;margin:0 -10px;border:0;border-top:1px solid rgba(140,160,255,.1);border-radius:0;background:transparent;font-size:17px;font-weight:300;color:#E8ECFF;text-align:left;cursor:pointer"><span>${esc(po.t)}</span><span aria-hidden="true" style="color:#8089A8;font-size:14px">→</span></button>`).join('')}
+    </section>`).join('')}</div>`;
+  if (c.hasCh) h += `<div style="display:flex;flex-direction:column;gap:10px">${c.channels.map(card).join('')}</div>`;
+  if (c.hasPubs) h += `<div style="display:flex;flex-direction:column;gap:22px">${c.pubs.map((g) => `<section style="display:flex;flex-direction:column">
+      ${g.hasG ? `<h3 style="margin:0 0 4px;font-family:Sora,sans-serif;font-size:14px;font-weight:400;letter-spacing:.06em;color:#46C8FF">${esc(g.g)}</h3>` : ''}
+      <ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column">${g.items.map((q) => `<li style="display:flex;gap:14px;padding:11px 0;border-top:1px solid rgba(140,160,255,.1)">
+        ${q.y ? `<span style="flex:none;width:40px;font-size:13px;color:#8089A8;font-variant-numeric:tabular-nums;padding-top:2px">${esc(q.y)}</span>` : ''}
+        <span style="display:flex;flex-direction:column;gap:2px;min-width:0">${q.hasU ? `<a href="${esc(q.u)}" target="_blank" rel="noopener" style="color:#E8ECFF;text-decoration:none;font-size:15px;line-height:1.35">${esc(q.t)}</a>` : `<span style="color:#E8ECFF;font-size:15px;line-height:1.35">${esc(q.t)}</span>`}
+        <span style="font-size:13px;color:#8089A8">${esc(q.v)}</span></span></li>`).join('')}</ol></section>`).join('')}</div>`;
+  if (c.hasSug) h += `<div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(140,160,255,.14);padding-top:14px">
+      <p style="margin:0 0 4px;font-size:14px;font-weight:500;color:#8E97B8;letter-spacing:.04em">Explore</p>${c.sug.map(relBtn).join('')}</div>`;
+  if (c.notHome) h += `<button class="pt-chip" type="button" data-h="${reg(vals.goHome)}" style="align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;font-weight:500;color:#FFFFFF;cursor:pointer">Back to centre</button>`;
+  return h;
+}
+
+function build() {
+  box.innerHTML = '';
+  edgeEls = vals.edges.map(() => { const e = document.createElement('div'); e.className = 'pt-edge'; e.setAttribute('aria-hidden', 'true'); box.appendChild(e); return e; });
+  nodeEls = vals.nodes.map((n, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pt-node' + (app._d.byId[app._d.N[i].id].leaf ? ' pt-leaf' : ''); b.setAttribute('aria-label', n.t);
+    const dot = document.createElement('span'); dot.setAttribute('aria-hidden', 'true');
+    const lbl = document.createElement('span'); lbl.className = n.lc; lbl.textContent = n.t;
+    b.append(dot, lbl);
+    b.addEventListener('click', (ev) => vals.nodes[i].pick(ev));
+    b.addEventListener('pointerdown', (ev) => vals.nodes[i].down(ev));
+    box.appendChild(b);
+    return { b, dot, lbl };
+  });
+  box.addEventListener('pointermove', (ev) => vals.onMove(ev));
+  box.addEventListener('pointerup', (ev) => vals.onUp(ev));
+  box.addEventListener('pointercancel', (ev) => vals.onUp(ev));
+  vals.boxRef(box);
+}
+
+app._render = () => {
+  vals = app.renderVals();
+  if (!edgeEls.length) build();
+  vals.edges.forEach((e, i) => { edgeEls[i].style.cssText = e.style; });
+  vals.nodes.forEach((n, i) => { const el = nodeEls[i]; el.b.style.cssText = n.wrap; el.dot.style.cssText = n.dot; el.lbl.style.cssText = n.lbl; });
+  const chipKey = vals.chips.map((c) => c.style).join('|');
+  if (chipKey !== lastChips) {
+    lastChips = chipKey;
+    chipsEl.innerHTML = '';
+    vals.chips.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pt-chip'; b.style.cssText = c.style; b.textContent = c.l;
+      b.addEventListener('click', () => vals.chips[i].pick());
+      chipsEl.appendChild(b);
+    });
+  }
+  const key = JSON.stringify([app.state.sel, app.state.poem, app.state.gate, app.state.pwErr, app.state.busy]);
+  if (key !== lastKey) {
+    const hadFocus = document.activeElement && document.activeElement.id === 'pt-pw';
+    lastKey = key; H = [];
+    panel.innerHTML = panelHTML(vals.cur);
+    const pw = document.getElementById('pt-pw');
+    if (pw) {
+      pw.addEventListener('input', (ev) => vals.cur.pwInput(ev));
+      pw.addEventListener('keydown', (ev) => vals.cur.pwKey(ev));
+      if (hadFocus || app.state.pwErr) pw.focus();
+    }
+    syncHash();
+  }
+};
+
+panel.addEventListener('click', (ev) => {
+  const cp = ev.target.closest('[data-copy]');
+  if (cp) {
+    const url = location.href;
+    const done = (ok) => { cp.textContent = ok ? 'Copied' : url; setTimeout(() => { cp.textContent = 'Copy link'; }, 1800); };
+    try { navigator.clipboard.writeText(url).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+    return;
+  }
+  const t = ev.target.closest('[data-h]');
+  if (t) { const fn = H[+t.dataset.h]; if (fn) fn(ev); }
+});
+
+app._goto = (id) => { app._settle = 240; app.setState({ sel: id, poem: null, gate: null, pwErr: '' }); };
+app.data();
+app.route();
+app._render();
+app.componentDidMount();
+}
+</script>
+</body>
+</html>
