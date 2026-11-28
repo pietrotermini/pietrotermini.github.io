@@ -443,13 +443,13 @@ class Component extends DCLogic {
     const nodes = N.map((n) => {
       const p = P[n.id];
       const c = this.colorOf(n, TAGS);
-      const size = n.id === 'me' ? 30 : n.tagKey ? 20 : n.leaf ? 5 : 12;
+      const size = n.id === 'me' ? 7 : n.tagKey ? 20 : n.leaf ? 5 : 12;
       const active = n.id === sel;
-      const glow = n.id === 'me' ? 26 : n.tagKey ? 16 : n.leaf ? 5 : 8;
+      const glow = n.id === 'me' ? 8 : n.tagKey ? 16 : n.leaf ? 5 : 8;
       const showLbl = !n.leaf || n.id === sel;
       const ring = 'box-shadow: 0 0 ' + glow + 'px ' + c + (active ? ', 0 0 0 4px #04050A, 0 0 0 5px ' + c + ', 0 0 28px 6px ' + c : '') + ';';
-      const lblWeight = n.id === 'me' ? 600 : n.tagKey ? 400 : 300;
-      const lblSize = n.id === 'me' ? 16 : n.tagKey ? 14 : 13;
+      const lblWeight = n.id === 'me' ? 300 : n.tagKey ? 400 : 300;
+      const lblSize = n.id === 'me' ? 12 : n.tagKey ? 14 : 13;
       const leafOp = n.leaf ? (home ? 0.6 : nodeOp(n.id) === 0.16 ? 0.12 : nodeOp(n.id)) : nodeOp(n.id);
       return {
         t: n.t,
@@ -667,7 +667,7 @@ function panelHTML(c) {
         <span style="font-size:13px;color:#8089A8">${esc(q.v)}</span></span></li>`).join('')}</ol></section>`).join('')}</div>`;
   if (c.hasSug) h += `<div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(140,160,255,.14);padding-top:14px">
       <p style="margin:0 0 4px;font-size:14px;font-weight:500;color:#8E97B8;letter-spacing:.04em">Explore</p>${c.sug.map(relBtn).join('')}</div>`;
-  if (c.notHome) h += `<button class="pt-chip" type="button" data-h="${reg(vals.goHome)}" style="align-self:flex-start;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;font-weight:500;color:#FFFFFF;cursor:pointer">Back to centre</button>`;
+  if (c.notHome) h += `<div style="display:flex;gap:10px;flex-wrap:wrap">${app._hist.length ? `<button class="pt-chip" type="button" data-h="${reg(app._goBack)}" style="min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;font-weight:500;color:#FFFFFF;cursor:pointer">← Back</button>` : ''}<button class="pt-chip" type="button" data-h="${reg(vals.goHome)}" style="min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:transparent;font-weight:500;color:#FFFFFF;cursor:pointer">Reset</button></div>`;
   return h;
 }
 
@@ -735,6 +735,25 @@ panel.addEventListener('click', (ev) => {
 });
 
 app._goto = (id) => { app._settle = 240; app.setState({ sel: id, poem: null, gate: null, pwErr: '' }); };
+// Panel history: "Back" returns to the previously opened card, "Reset" (or the centre node) clears it.
+app._hist = [];
+{
+  const ss = app.setState.bind(app);
+  app.setState = (o) => {
+    const prev = app.state.sel;
+    if (o && 'sel' in o && o.sel !== prev && !app._back) {
+      if (o.sel === 'me') app._hist = [];
+      else if (prev != null && prev !== 'me' && app._hist[app._hist.length - 1] !== prev) app._hist.push(prev);
+    }
+    ss(o);
+  };
+}
+app._goBack = () => {
+  const id = app._hist.pop();
+  if (id == null) return;
+  app._back = true; app._settle = 240;
+  try { app.setState({ sel: id, poem: null, gate: null, pwErr: '' }); } finally { app._back = false; }
+};
 app.data();
 app.route();
 app._render();
