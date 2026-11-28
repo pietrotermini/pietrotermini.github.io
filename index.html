@@ -46,6 +46,10 @@ a{color:#9DB8FF}a:hover{color:#FFFFFF}
 .pt-leaf:hover .pt-lbl-c,.pt-leaf:focus-visible .pt-lbl-c{display:block !important}
 .pt-leaf:hover,.pt-leaf:focus-visible{z-index:6 !important}
 .pt-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pt-foot{padding:8px 24px 40px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.pt-qbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:#FFFFFF;color:#04050A !important;font:500 14px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;text-decoration:none;transition:background .2s,transform .2s}
+.pt-qbtn:hover{background:#DCE4FF;transform:translateY(-1px)}
+.pt-qbtn:focus-visible{outline:2px solid #7FD4FF;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -61,6 +65,9 @@ a{color:#9DB8FF}a:hover{color:#FFFFFF}
     <section class="pt-graph pt-sky" aria-label="Content map"><div class="pt-box" id="box"></div></section>
     <aside class="pt-panel" id="panel" aria-live="polite"></aside>
   </main>
+  <footer class="pt-foot" aria-label="Quick links">
+    <a class="pt-qbtn" href="downloads.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Download</a>
+  </footer>
 </div>
 <script>
 {
