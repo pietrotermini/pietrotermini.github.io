@@ -117,7 +117,7 @@ class Component extends DCLogic {
       { id: 'instagram', t: 'Instagram', kind: 'Profile', tags: [], c: '#A9ECFF', parent: 'socials', links: [], text: '', channels: [
         { n: "Pietro Termini", h: "@pietro.termini", u: "https://www.instagram.com/pietro.termini/", cta: "Open ↗", ic: "link" }
       ] },
-      { id: 'linkedin', t: 'LinkedIn', kind: 'Profile', tags: ['business'], links: ['socials'], text: '', channels: [
+      { id: 'linkedin', t: 'LinkedIn', kind: 'Profile', tags: [], c: '#A9ECFF', parent: 'socials', links: ['tag:business'], text: '', channels: [
         { n: "Pietro Termini", h: "linkedin.com/in/pietro-termini-2271b756", u: "https://www.linkedin.com/in/pietro-termini-2271b756/", cta: "Open ↗", ic: "link" }
       ] },
       { id: 'work', t: 'Work Experience', kind: 'Career', tags: ['business'], links: [], text: '', pubs: [
@@ -243,6 +243,8 @@ class Component extends DCLogic {
       if (n.toMe) E.push({ a: 'me', b: n.id, w: 'hub' });
     });
     E.push({ a: 'tag:pluriverse', b: 'tag:business', w: 'tag' });
+    E.push({ a: 'tag:pluriverse', b: 'tag:music', w: 'link' });
+    E.push({ a: 'tag:pluriverse', b: 'tag:technology', w: 'link' });
     N.forEach((n) => {
     });
     N.forEach((n) => {
