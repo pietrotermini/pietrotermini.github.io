@@ -181,7 +181,9 @@ class Component extends DCLogic {
         { n: "Produced by Me", h: "Playlist · pietro.termini", u: "https://open.spotify.com/playlist/4TGm1pCRC5wf7HJo55c9Bl", cta: "Listen ↗", ic: "play" },
         { n: "My Fav Production Tools", h: "DAW, hardware, microphones, virtual instruments, effects", go: "favtools", cta: "Open →" }
       ] },
-      { id: 'archives', t: 'Archives', kind: 'Album', tags: [], group: 'music', parent: 'prod', links: [], text: '' },
+      { id: 'archives', t: 'Archives', kind: 'Album', tags: [], group: 'music', parent: 'prod', links: [], text: 'An open album, always in progress, released in volumes.', channels: [
+        { n: "Archives", h: "Vol I · Vol II · Vol III", u: "archives.html", cta: "Open →", ic: "note" }
+      ] },
       { id: 'yt', t: 'YouTube', kind: 'Channel', tags: [], group: 'music', parent: 'prod', links: ['kaotic', 'socials'], text: '', channels: [
         { n: "My YT Channel", h: "@pietro.termini", u: "https://www.youtube.com/@pietro.termini", cta: "Open ↗" },
         { n: "Kaotic Records YT", h: "@KaoticRecordsLabel", u: "https://www.youtube.com/@KaoticRecordsLabel", cta: "Open ↗" },
@@ -616,7 +618,7 @@ const card = (k) => {
   const pf = platform(k.u);
   const badge = pf.l.toLowerCase() !== String(k.n).toLowerCase() && pf.l !== 'Website'
     ? `<span style="flex:none;font-size:11.5px;letter-spacing:.03em;color:#9AA3C2;border:1px solid rgba(140,160,255,.22);border-radius:999px;padding:1px 8px;line-height:1.5">${esc(pf.l)}</span>` : '';
-  return `<a href="${esc(k.u)}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;border-radius:16px;border:1px solid rgba(140,160,255,.18);background:rgba(155,123,255,.06);text-decoration:none">
+  return `<a href="${esc(k.u)}"${/^https?:/.test(k.u) ? ' target="_blank" rel="noopener"' : ''} style="display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 16px;border-radius:16px;border:1px solid rgba(140,160,255,.18);background:rgba(155,123,255,.06);text-decoration:none">
   <span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#C9B8FF,#9B7BFF 60%,#5B3FD6);box-shadow:0 0 14px rgba(155,123,255,.6);display:flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 14 14">${ICON[pf.i]}</svg></span>
   <span style="display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0">
     <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="color:#FFFFFF;font-size:16px">${esc(k.n)}</span>${badge}</span>
